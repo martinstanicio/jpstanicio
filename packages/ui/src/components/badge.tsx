@@ -39,7 +39,7 @@ const badgeVariants = cva(
         "primary-outline":
           "bg-background border-border text-primary dark:bg-input/30",
         "warning-outline":
-          "bg-background border-border text-warning-foreground dark:bg-input/30",
+          "bg-background border-border text-warning-foreground dark:bg-input/30 dark:text-warning",
         "success-outline":
           "bg-background border-border text-success-foreground dark:bg-input/30",
         "info-outline":
@@ -47,7 +47,7 @@ const badgeVariants = cva(
         "destructive-outline":
           "bg-background border-border text-destructive-foreground dark:bg-input/30",
         "invert-outline":
-          "bg-background border-border text-invert-foreground dark:bg-input/30",
+          "bg-background border-border text-foreground dark:bg-input/30 dark:text-invert-foreground",
         "focus-outline":
           "bg-background border-border text-focus-foreground dark:bg-input/30",
       },

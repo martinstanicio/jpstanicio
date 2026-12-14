@@ -88,6 +88,7 @@ function LicensePlateBadge({
 
   return (
     <span
+      role="img"
       data-slot="license-plate-badge"
       data-plate-format={plateStyle}
       aria-label={ariaLabel}
