@@ -9,7 +9,9 @@
     "./themes/elnuevopalacio.css": "./src/styles/themes/elnuevopalacio.css",
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./blocks": "./src/blocks/index.ts",
+    "./blocks/*": "./src/blocks/*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings=0",

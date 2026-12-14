@@ -5,13 +5,13 @@ import {
   formatKmAR,
   getTodayAR,
   isServiceOverdue,
-} from "../dates.js"
+} from "../dates"
 import {
   type BusinessHourRange,
   buildWhatsAppUrl,
   getOpenStatusAR,
   validateHoursNoOverlap,
-} from "../hours.js"
+} from "../hours"
 
 describe("dates (America/Argentina/Buenos_Aires)", () => {
   it("uses America/Argentina/Buenos_Aires timezone", () => {

@@ -1,4 +1,4 @@
-import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
 import {
   Card,
   CardContent,
@@ -131,23 +131,15 @@ export function LocationSection({
               ) : null}
 
               {directionsUrl ? (
-                <Button
-                  nativeButton={false}
-                  render={(props) => (
-                    <a
-                      {...props}
-                      role={undefined}
-                      href={directionsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {props.children}
-                    </a>
-                  )}
+                <a
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants()}
                 >
                   <Navigation aria-hidden="true" />
                   <span>Cómo llegar</span>
-                </Button>
+                </a>
               ) : null}
             </div>
           </div>

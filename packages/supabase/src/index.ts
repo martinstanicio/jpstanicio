@@ -1,13 +1,13 @@
-export { createBrowserClient } from "./client.js"
-export { createServerClient } from "./server.js"
-export { updateSession, type SessionUpdateResult } from "./proxy.js"
+export { createBrowserClient } from "./client"
+export { createServerClient } from "./server"
+export { updateSession, type SessionUpdateResult } from "./proxy"
 export type {
   Database,
   Json,
   Tables,
   TablesInsert,
   TablesUpdate,
-} from "./database.types.js"
+} from "./database.types"
 export type {
   BusinessSlug,
   DashboardKpis,
@@ -23,4 +23,4 @@ export type {
   PublicVehicleHistory,
   PublicVisit,
   PublicVisitItem,
-} from "./types.js"
+} from "./types"

@@ -1,5 +1,5 @@
 import type { BusinessSlug } from "@workspace/supabase"
-import { Button } from "@workspace/ui/components/button"
+import { buttonVariants } from "@workspace/ui/components/button"
 import {
   Card,
   CardContent,
@@ -79,24 +79,15 @@ export function RelatedBusinessSection({
               </div>
             </div>
 
-            <Button
-              nativeButton={false}
-              variant="outline"
-              render={(props) => (
-                <a
-                  {...props}
-                  role={undefined}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {props.children}
-                </a>
-              )}
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "outline" })}
             >
               <span>{copy.ctaLabel}</span>
               <ExternalLink aria-hidden="true" />
-            </Button>
+            </a>
           </div>
         </CardHeader>
 

@@ -1,11 +1,7 @@
 import { z } from "zod"
-import { getTodayAR } from "./dates.js"
-import { validateHoursNoOverlap } from "./hours.js"
-import {
-  PLATE_VALIDATION_ERROR,
-  isValidPlate,
-  normalizePlate,
-} from "./plates.js"
+import { getTodayAR } from "./dates"
+import { validateHoursNoOverlap } from "./hours"
+import { PLATE_VALIDATION_ERROR, isValidPlate, normalizePlate } from "./plates"
 
 const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/

@@ -1,4 +1,4 @@
-import { AR_TIMEZONE } from "./dates.js"
+import { AR_TIMEZONE } from "./dates"
 
 export type BusinessHourRange = {
   weekday: number

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { publicEnvSchema } from "../env.js"
+import { publicEnvSchema } from "../env"
 import {
   businessInfoFormSchema,
   catalogItemSchema,
   plateSchema,
   vehicleFormSchema,
   visitFormSchema,
-} from "../schemas.js"
+} from "../schemas"
 
 describe("schemas", () => {
   beforeEach(() => {

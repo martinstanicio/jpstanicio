@@ -4,15 +4,15 @@ export {
   formatKmAR,
   getTodayAR,
   isServiceOverdue,
-} from "./dates.js"
-export { publicEnvSchema, type PublicEnv } from "./env.js"
+} from "./dates"
+export { publicEnvSchema, type PublicEnv } from "./env"
 export {
   type BusinessHourRange,
   type OpenStatusAR,
   buildWhatsAppUrl,
   getOpenStatusAR,
   validateHoursNoOverlap,
-} from "./hours.js"
+} from "./hours"
 export {
   PLATE_TEST_FIXTURES,
   PLATE_VALIDATION_ERROR,
@@ -22,7 +22,7 @@ export {
   getPlateFormat,
   isValidPlate,
   normalizePlate,
-} from "./plates.js"
+} from "./plates"
 export {
   type BusinessInfoFormInput,
   type BusinessInfoFormValues,
@@ -40,4 +40,4 @@ export {
   vehicleFormSchema,
   visitFormSchema,
   visitItemSchema,
-} from "./schemas.js"
+} from "./schemas"

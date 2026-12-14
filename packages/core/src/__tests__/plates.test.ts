@@ -6,7 +6,7 @@ import {
   getPlateFormat,
   isValidPlate,
   normalizePlate,
-} from "../plates.js"
+} from "../plates"
 
 describe("plates", () => {
   it("normalizes plates by trimming, uppercasing, and stripping non-alphanumeric chars", () => {

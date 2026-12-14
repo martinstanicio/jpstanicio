@@ -1,8 +1,8 @@
 import { createServerClient as createSupabaseServerClient } from "@supabase/ssr"
 import type { User } from "@supabase/supabase-js"
-import { type NextRequest, NextResponse } from "next/server.js"
-import type { Database } from "./database.types.js"
-import { getSupabasePublicEnv } from "./env.js"
+import { type NextRequest, NextResponse } from "next/server"
+import type { Database } from "./database.types"
+import { getSupabasePublicEnv } from "./env"
 
 export type SessionUpdateResult = {
   response: NextResponse

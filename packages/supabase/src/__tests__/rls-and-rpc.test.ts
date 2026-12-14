@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process"
 import { type SupabaseClient, createClient } from "@supabase/supabase-js"
 import { PLATE_TEST_FIXTURES } from "@workspace/core"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import type { Database } from "../database.types.js"
-import type { DashboardStats, PublicVehicleHistory } from "../types.js"
+import type { Database } from "../database.types"
+import type { DashboardStats, PublicVehicleHistory } from "../types"
 
 type SupabaseEnvConfig = {
   apiUrl: string

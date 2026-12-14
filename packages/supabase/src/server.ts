@@ -1,7 +1,7 @@
 import { createServerClient as createSupabaseServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers.js"
-import type { Database } from "./database.types.js"
-import { getSupabasePublicEnv } from "./env.js"
+import { cookies } from "next/headers"
+import type { Database } from "./database.types"
+import { getSupabasePublicEnv } from "./env"
 
 /**
  * Creates a per-request typed Supabase client for Server Components and Server Actions.

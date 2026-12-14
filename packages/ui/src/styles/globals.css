@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@source "..";
+@source "../../../business-info/src";
+@source "../../../auth/src";
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
