@@ -2,10 +2,30 @@
  * Component restyle contracts for `shadcn/no-restyle`, modeled on
  * `/home/martin/Downloads/oxlintrc.json`.
  *
- * Scoped initially to core shadcn/ReUI components and expanded in Task 4 as
- * additional primitives are installed into `packages/ui/src/components/`.
+ * Covers every primitive and custom UI component exported from
+ * `packages/ui/src/components/`.
  */
 export const shadcnContracts = [
+  {
+    pattern: "^Alert$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^AlertAction$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^AlertDescription$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^AlertTitle$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
   {
     pattern: "^AlertDialog$",
     allow: ["layout"],
@@ -40,6 +60,20 @@ export const shadcnContracts = [
     allow: ["layout", "spacing"],
   },
   {
+    pattern: "^AlertDialogMedia$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^AlertDialogOverlay$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^AlertDialogPortal$",
+    allow: ["layout"],
+  },
+  {
     pattern: "^AlertDialogTitle$",
     allow: ["layout", "typography"],
     deny: ["font-*"],
@@ -56,6 +90,16 @@ export const shadcnContracts = [
   },
   {
     pattern: "^Button$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Calendar$",
+    allow: ["layout", "spacing"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^CalendarDayButton$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
   },
@@ -91,6 +135,32 @@ export const shadcnContracts = [
     deny: ["font-*"],
   },
   {
+    pattern: "^ChartContainer$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^ChartLegend$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^ChartLegendContent$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^ChartStyle$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^ChartTooltip$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^ChartTooltipContent$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
     pattern: "^Dialog$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
@@ -124,7 +194,116 @@ export const shadcnContracts = [
     deny: ["h", "min-h", "max-h", "size"],
   },
   {
+    pattern: "^DialogPortal$",
+    allow: ["layout"],
+  },
+  {
     pattern: "^DialogTitle$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^DialogTrigger$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenu$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuCheckboxItem$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuContent$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuGroup$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^DropdownMenuItem$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuLabel$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^DropdownMenuPortal$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^DropdownMenuRadioGroup$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^DropdownMenuRadioItem$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuSeparator$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuShortcut$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^DropdownMenuSub$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuSubContent$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuSubTrigger$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^DropdownMenuTrigger$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Empty$",
+    allow: ["layout", "border"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^EmptyContent$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^EmptyDescription$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^EmptyHeader$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^EmptyMedia$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^EmptyTitle$",
     allow: ["layout", "typography"],
     deny: ["font-*"],
   },
@@ -159,7 +338,103 @@ export const shadcnContracts = [
     deny: ["font-*"],
   },
   {
+    pattern: "^FieldLegend$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^FieldSeparator$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^FieldSet$",
+    allow: ["layout", "spacing"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^FieldTitle$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^Frame$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^FrameDescription$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^FrameFooter$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^FrameHeader$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^FramePanel$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^FrameTitle$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
     pattern: "^Input$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroup$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroupAddon$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroupButton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroupInput$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroupText$",
+    allow: ["layout", "typography"],
+    deny: ["font-*", "h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputGroupTextarea$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputOTP$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputOTPGroup$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^InputOTPSeparator$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^InputOTPSlot$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
   },
@@ -167,6 +442,45 @@ export const shadcnContracts = [
     pattern: "^Label$",
     allow: ["layout", "typography"],
     deny: ["font-*"],
+  },
+  {
+    pattern: "^LicensePlateBadge$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Popover$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^PopoverContent$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^PopoverDescription$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^PopoverHeader$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^PopoverTitle$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^PopoverTrigger$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Select$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
   },
   {
     pattern: "^SelectContent$",
@@ -186,6 +500,16 @@ export const shadcnContracts = [
     pattern: "^SelectLabel$",
     allow: ["layout", "typography"],
     deny: ["font-*"],
+  },
+  {
+    pattern: "^SelectScrollDownButton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SelectScrollUpButton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
   },
   {
     pattern: "^SelectSeparator$",
@@ -240,6 +564,109 @@ export const shadcnContracts = [
   },
   {
     pattern: "^SheetTrigger$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Sidebar$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^SidebarContent$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarFooter$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarGroup$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarGroupAction$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarGroupContent$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarGroupLabel$",
+    allow: ["layout", "typography"],
+    deny: ["font-*"],
+  },
+  {
+    pattern: "^SidebarHeader$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarInput$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarInset$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^SidebarMenu$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarMenuAction$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuBadge$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuButton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuItem$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuSkeleton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuSub$",
+    allow: ["layout", "spacing"],
+  },
+  {
+    pattern: "^SidebarMenuSubButton$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarMenuSubItem$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^SidebarProvider$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^SidebarRail$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^SidebarSeparator$",
+    allow: ["layout"],
+  },
+  {
+    pattern: "^SidebarTrigger$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
   },
@@ -313,6 +740,16 @@ export const shadcnContracts = [
     deny: ["h", "min-h", "max-h", "size"],
   },
   {
+    pattern: "^ThemeToggle$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^Toaster$",
+    allow: ["layout"],
+    deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
     pattern: "^Tooltip$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
@@ -321,6 +758,10 @@ export const shadcnContracts = [
     pattern: "^TooltipContent$",
     allow: ["layout"],
     deny: ["h", "min-h", "max-h", "size"],
+  },
+  {
+    pattern: "^TooltipProvider$",
+    allow: ["layout"],
   },
   {
     pattern: "^TooltipTrigger$",
