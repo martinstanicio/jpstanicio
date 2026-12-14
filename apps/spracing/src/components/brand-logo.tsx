@@ -1,11 +1,15 @@
 export type BrandLogoProps = {
   showSubtitle?: boolean
+  subtitle?: string
 }
 
 /**
  * SP Racing brand lockup used in the landing header and footer.
  */
-export function BrandLogo({ showSubtitle = true }: BrandLogoProps) {
+export function BrandLogo({
+  showSubtitle = true,
+  subtitle = "Taller Mecánico",
+}: BrandLogoProps) {
   return (
     <span className="flex items-center gap-2.5">
       <span
@@ -20,7 +24,7 @@ export function BrandLogo({ showSubtitle = true }: BrandLogoProps) {
         </span>
         {showSubtitle ? (
           <span className="text-muted-foreground hidden text-xs leading-tight sm:block">
-            Taller Mecánico
+            {subtitle}
           </span>
         ) : null}
       </span>
