@@ -1,6 +1,6 @@
 "use client"
 
-import { signOutAction } from "@workspace/auth"
+import { signOutAction } from "@workspace/auth/actions"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,

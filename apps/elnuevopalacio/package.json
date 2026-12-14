@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@workspace/auth": "workspace:*",
     "@workspace/business-info": "workspace:*",
     "@workspace/core": "workspace:*",
     "@workspace/supabase": "workspace:*",

@@ -23,7 +23,7 @@ vi.mock("../actions", () => ({
   updateDisplayNameAction: updateDisplayNameActionMock,
 }))
 
-vi.mock("@workspace/auth", () => ({
+vi.mock("@workspace/auth/actions", () => ({
   signOutAction: signOutActionMock,
 }))
 

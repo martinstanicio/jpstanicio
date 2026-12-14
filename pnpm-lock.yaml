@@ -38,6 +38,9 @@ importers:
 
   apps/elnuevopalacio:
     dependencies:
+      '@workspace/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@workspace/business-info':
         specifier: workspace:*
         version: link:../../packages/business-info
@@ -93,6 +96,9 @@ importers:
 
   apps/spracing:
     dependencies:
+      '@workspace/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@workspace/business-info':
         specifier: workspace:*
         version: link:../../packages/business-info

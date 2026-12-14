@@ -1,4 +1,10 @@
 export {
+  AdminShell,
+  type AdminNavItem,
+  type AdminShellLinkProps,
+  type AdminShellProps,
+} from "./admin-shell"
+export {
   LandingFooter,
   type LandingFooterLink,
   type LandingFooterProps,
