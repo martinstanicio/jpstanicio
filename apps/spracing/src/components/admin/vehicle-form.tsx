@@ -113,6 +113,9 @@ export function VehicleForm({
     [makes]
   )
 
+  const isNewVehicleFromLookup =
+    mode === "create" && Boolean(initialPlate?.trim())
+
   const showPlateChangeWarning =
     mode === "edit" &&
     Boolean(initialVehicle) &&
@@ -190,7 +193,10 @@ export function VehicleForm({
           ? "Vehículo registrado correctamente."
           : "Vehículo actualizado correctamente."
       )
-      router.push(`/admin/vehiculos/${encodeURIComponent(result.plate)}`)
+      const nextHref = isNewVehicleFromLookup
+        ? `/admin/visitas/nueva?patente=${encodeURIComponent(result.plate)}`
+        : `/admin/vehiculos/${encodeURIComponent(result.plate)}`
+      router.push(nextHref)
       router.refresh()
     })
   }
@@ -460,9 +466,11 @@ export function VehicleForm({
                 <span>
                   {isPending
                     ? "Guardando..."
-                    : mode === "create"
-                      ? "Registrar vehículo"
-                      : "Guardar cambios"}
+                    : isNewVehicleFromLookup
+                      ? "Guardar y registrar visita"
+                      : mode === "create"
+                        ? "Registrar vehículo"
+                        : "Guardar cambios"}
                 </span>
               </Button>
             </div>

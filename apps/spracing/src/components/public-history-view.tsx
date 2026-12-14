@@ -8,6 +8,12 @@ import {
   isServiceOverdue,
 } from "@workspace/core"
 import type { PublicVehicleHistory, PublicVisit } from "@workspace/supabase"
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
@@ -208,47 +214,30 @@ function FoundHistoryContent({
       </Card>
 
       {nextService && nextServiceParts.length > 0 ? (
-        <section
-          aria-label="Próximo service recomendado"
-          className={
-            overdue
-              ? "border-destructive/40 bg-destructive/10 flex flex-wrap items-center justify-between gap-4 rounded-xl border px-6 py-4"
-              : "border-warning/40 bg-warning/10 flex flex-wrap items-center justify-between gap-4 rounded-xl border px-6 py-4"
-          }
-        >
-          <div className="flex items-center gap-4">
-            <div
-              className={
-                overdue
-                  ? "bg-destructive/15 text-destructive flex size-10 shrink-0 items-center justify-center rounded-lg"
-                  : "bg-warning/20 text-warning-foreground dark:text-warning flex size-10 shrink-0 items-center justify-center rounded-lg"
-              }
-            >
-              <CalendarClock className="size-5" aria-hidden="true" />
-            </div>
-
-            <div className="flex flex-col gap-0.5">
-              <p className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
-                Próximo service recomendado
-              </p>
+        <section aria-label="Próximo service recomendado">
+          <Alert variant={overdue ? "destructive" : "warning"}>
+            <CalendarClock aria-hidden="true" />
+            <AlertTitle>Próximo service recomendado</AlertTitle>
+            <AlertDescription>
               <p className="text-foreground font-mono text-lg font-bold">
                 {nextServiceParts.join(" · ")}
               </p>
-            </div>
-          </div>
-
-          <Badge
-            variant={overdue ? "destructive" : "warning-light"}
-            radius="full"
-            size="lg"
-          >
-            {overdue ? (
-              <AlertTriangle aria-hidden="true" />
-            ) : (
-              <Clock aria-hidden="true" />
-            )}
-            <span>{overdue ? "Vencido" : "Próximo"}</span>
-          </Badge>
+            </AlertDescription>
+            <AlertAction>
+              <Badge
+                variant={overdue ? "destructive-light" : "warning-light"}
+                radius="full"
+                size="lg"
+              >
+                {overdue ? (
+                  <AlertTriangle aria-hidden="true" />
+                ) : (
+                  <Clock aria-hidden="true" />
+                )}
+                <span>{overdue ? "Vencido" : "Próximo"}</span>
+              </Badge>
+            </AlertAction>
+          </Alert>
         </section>
       ) : null}
 
@@ -317,9 +306,12 @@ function FoundHistoryContent({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-success text-invert-foreground hover:bg-success/90 focus-visible:ring-ring inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none focus-visible:ring-3"
+                    className={buttonVariants({ variant: "default" })}
                   >
-                    <MessageCircle className="size-4" aria-hidden="true" />
+                    <MessageCircle
+                      data-icon="inline-start"
+                      aria-hidden="true"
+                    />
                     <span>WhatsApp</span>
                   </a>
                 ) : null}
@@ -329,7 +321,7 @@ function FoundHistoryContent({
                     href={formatPhoneHref(phone)}
                     className={buttonVariants({ variant: "outline" })}
                   >
-                    <Phone aria-hidden="true" />
+                    <Phone data-icon="inline-start" aria-hidden="true" />
                     <span>{phone}</span>
                   </a>
                 ) : null}
@@ -422,9 +414,12 @@ export function PublicHistoryView({
                       href={whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-success text-invert-foreground hover:bg-success/90 focus-visible:ring-ring inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap shadow-xs transition-colors outline-none focus-visible:ring-3"
+                      className={buttonVariants({ variant: "default" })}
                     >
-                      <MessageCircle className="size-4" aria-hidden="true" />
+                      <MessageCircle
+                        data-icon="inline-start"
+                        aria-hidden="true"
+                      />
                       <span>WhatsApp</span>
                     </a>
                   ) : null}

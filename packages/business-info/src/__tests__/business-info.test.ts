@@ -5,35 +5,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const {
   createClientMock,
   createServerClientMock,
-  deleteEqMock,
-  deleteMock,
-  fromMock,
   getUserMock,
-  insertMock,
   profilesUpdateEqMock,
   profilesUpdateMock,
   revalidatePathMock,
   revalidateTagMock,
+  rpcMock,
   unstableCacheMock,
-  updateEqMock,
-  updateMock,
 } = vi.hoisted(() => {
   const getUserMock = vi.fn()
-  const updateEqMock = vi.fn()
-  const updateMock = vi.fn(() => ({ eq: updateEqMock }))
-  const deleteEqMock = vi.fn()
-  const deleteMock = vi.fn(() => ({ eq: deleteEqMock }))
-  const insertMock = vi.fn()
   const profilesUpdateEqMock = vi.fn()
   const profilesUpdateMock = vi.fn(() => ({ eq: profilesUpdateEqMock }))
+  const rpcMock = vi.fn()
 
   const fromMock = vi.fn((table: string) => {
-    if (table === "businesses") {
-      return { update: updateMock }
-    }
-    if (table === "business_hours") {
-      return { delete: deleteMock, insert: insertMock }
-    }
     if (table === "profiles") {
       return { update: profilesUpdateMock }
     }
@@ -46,6 +31,7 @@ const {
         getUser: getUserMock,
       },
       from: fromMock,
+      rpc: rpcMock,
     })
   )
 
@@ -54,18 +40,13 @@ const {
   return {
     createClientMock,
     createServerClientMock,
-    deleteEqMock,
-    deleteMock,
-    fromMock,
     getUserMock,
-    insertMock,
     profilesUpdateEqMock,
     profilesUpdateMock,
     revalidatePathMock: vi.fn(),
     revalidateTagMock: vi.fn(),
+    rpcMock,
     unstableCacheMock: vi.fn((fn: (...args: unknown[]) => unknown) => fn),
-    updateEqMock,
-    updateMock,
   }
 })
 
@@ -83,9 +64,10 @@ vi.mock("next/cache", () => ({
   unstable_cache: unstableCacheMock,
 }))
 
-import { saveBusinessInfoAction, updateDisplayNameAction } from "../actions"
+import { updateDisplayNameAction } from "../actions"
 import { BusinessJsonLd } from "../json-ld"
 import { type BusinessInfo, getBusinessInfo } from "../queries"
+import { saveBusinessInfo } from "../save-business-info"
 
 describe("BusinessJsonLd", () => {
   it("renders AutoRepair schema for spracing with address, geo, telephone, and split-shift openingHoursSpecification omitting closed days", () => {
@@ -193,16 +175,11 @@ describe("BusinessJsonLd", () => {
   })
 })
 
-describe("saveBusinessInfoAction", () => {
+describe("saveBusinessInfo", () => {
   beforeEach(() => {
     createServerClientMock.mockClear()
-    fromMock.mockClear()
     getUserMock.mockReset()
-    updateMock.mockClear()
-    updateEqMock.mockReset()
-    deleteMock.mockClear()
-    deleteEqMock.mockReset()
-    insertMock.mockReset()
+    rpcMock.mockReset()
     revalidateTagMock.mockClear()
     revalidatePathMock.mockClear()
 
@@ -210,13 +187,11 @@ describe("saveBusinessInfoAction", () => {
       data: { user: { id: "staff-1" } },
       error: null,
     })
-    updateEqMock.mockResolvedValue({ error: null })
-    deleteEqMock.mockResolvedValue({ error: null })
-    insertMock.mockResolvedValue({ error: null })
+    rpcMock.mockResolvedValue({ error: null })
   })
 
   it("rejects overlapping hours before any DB write or cache revalidation", async () => {
-    const result = await saveBusinessInfoAction("spracing", {
+    const result = await saveBusinessInfo("spracing", {
       address: "Av. Warnes 1250, CABA",
       placeId: "ChIJ123",
       lat: -34.5988,
@@ -231,15 +206,12 @@ describe("saveBusinessInfoAction", () => {
     })
 
     expect(result.ok).toBe(false)
-    expect(fromMock).not.toHaveBeenCalled()
-    expect(updateMock).not.toHaveBeenCalled()
-    expect(deleteMock).not.toHaveBeenCalled()
-    expect(insertMock).not.toHaveBeenCalled()
+    expect(rpcMock).not.toHaveBeenCalled()
     expect(revalidateTagMock).not.toHaveBeenCalled()
   })
 
   it("rejects invalid Argentine phone numbers before any DB write", async () => {
-    const result = await saveBusinessInfoAction("elnuevopalacio", {
+    const result = await saveBusinessInfo("elnuevopalacio", {
       address: "Av. Warnes 1280",
       phone: "12345",
       whatsappNumber: "",
@@ -248,25 +220,25 @@ describe("saveBusinessInfoAction", () => {
     })
 
     expect(result.ok).toBe(false)
-    expect(fromMock).not.toHaveBeenCalled()
+    expect(rpcMock).not.toHaveBeenCalled()
     expect(revalidateTagMock).not.toHaveBeenCalled()
   })
 
   it("rejects unauthenticated requests before any DB write", async () => {
     getUserMock.mockResolvedValue({ data: { user: null }, error: null })
 
-    const result = await saveBusinessInfoAction("spracing", {
+    const result = await saveBusinessInfo("spracing", {
       address: "Av. Warnes 1250",
       hours: [{ weekday: 1, opensAt: "08:30", closesAt: "12:30" }],
     })
 
     expect(result.ok).toBe(false)
-    expect(fromMock).not.toHaveBeenCalled()
+    expect(rpcMock).not.toHaveBeenCalled()
     expect(revalidateTagMock).not.toHaveBeenCalled()
   })
 
-  it("updates business info, replaces business hours, and calls revalidateTag on valid input", async () => {
-    const result = await saveBusinessInfoAction("spracing", {
+  it("calls save_business_info RPC atomically and revalidates tags/paths on valid input", async () => {
+    const result = await saveBusinessInfo("spracing", {
       address: "  Av. Warnes 1250, CABA  ",
       placeId: "ChIJ123",
       lat: -34.5988,
@@ -281,40 +253,55 @@ describe("saveBusinessInfoAction", () => {
     })
 
     expect(result).toEqual({ ok: true })
-    expect(updateMock).toHaveBeenCalledWith({
-      address: "Av. Warnes 1250, CABA",
-      place_id: "ChIJ123",
-      lat: -34.5988,
-      lng: -58.4452,
-      phone: "+54 11 4855-1234",
-      whatsapp_number: "+54 9 11 4855-1234",
-      whatsapp_message: "Hola SP Racing!",
+    expect(rpcMock).toHaveBeenCalledWith("save_business_info", {
+      p_slug: "spracing",
+      p_address: "Av. Warnes 1250, CABA",
+      p_place_id: "ChIJ123",
+      p_lat: -34.5988,
+      p_lng: -58.4452,
+      p_phone: "+54 11 4855-1234",
+      p_whatsapp_number: "+54 9 11 4855-1234",
+      p_whatsapp_message: "Hola SP Racing!",
+      p_hours: [
+        {
+          weekday: 1,
+          opens_at: "08:30",
+          closes_at: "12:30",
+        },
+        {
+          weekday: 1,
+          opens_at: "14:00",
+          closes_at: "18:30",
+        },
+      ],
     })
-    expect(updateEqMock).toHaveBeenCalledWith("slug", "spracing")
-    expect(deleteEqMock).toHaveBeenCalledWith("business_slug", "spracing")
-    expect(insertMock).toHaveBeenCalledWith([
-      {
-        business_slug: "spracing",
-        weekday: 1,
-        opens_at: "08:30",
-        closes_at: "12:30",
-      },
-      {
-        business_slug: "spracing",
-        weekday: 1,
-        opens_at: "14:00",
-        closes_at: "18:30",
-      },
-    ])
     expect(revalidateTagMock).toHaveBeenCalledWith("business-info-spracing", {
       expire: 0,
     })
+    expect(revalidatePathMock).toHaveBeenCalledWith("/")
+    expect(revalidatePathMock).toHaveBeenCalledWith("/admin/negocio")
+  })
+
+  it("returns error and skips revalidation when RPC fails", async () => {
+    rpcMock.mockResolvedValue({
+      error: { code: "23P01", message: "Business hours overlap" },
+    })
+
+    const result = await saveBusinessInfo("spracing", {
+      address: "Av. Warnes 1250, CABA",
+      hours: [{ weekday: 1, opensAt: "08:30", closesAt: "12:30" }],
+    })
+
+    expect(result).toEqual({
+      ok: false,
+      error: "No pudimos guardar los horarios. Verificá que no se superpongan.",
+    })
+    expect(revalidateTagMock).not.toHaveBeenCalled()
   })
 })
 
 describe("updateDisplayNameAction", () => {
   beforeEach(() => {
-    fromMock.mockClear()
     getUserMock.mockReset()
     profilesUpdateMock.mockClear()
     profilesUpdateEqMock.mockReset()
@@ -330,7 +317,7 @@ describe("updateDisplayNameAction", () => {
   it("rejects blank display names before DB write", async () => {
     const result = await updateDisplayNameAction("   ")
     expect(result.ok).toBe(false)
-    expect(fromMock).not.toHaveBeenCalled()
+    expect(profilesUpdateMock).not.toHaveBeenCalled()
   })
 
   it("updates profiles.display_name and revalidates admin layout", async () => {

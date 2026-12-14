@@ -1,6 +1,10 @@
 "use client"
 
-import { type BusinessHourRange, businessInfoFormSchema } from "@workspace/core"
+import {
+  type BusinessHourRange,
+  type BusinessInfoFormInput,
+  businessInfoFormSchema,
+} from "@workspace/core"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -30,9 +34,9 @@ import {
   useTransition,
 } from "react"
 import { toast } from "sonner"
-import { saveBusinessInfoAction } from "./actions"
 import { buildGoogleMapsEmbedUrl } from "./location-section"
 import type { BusinessInfo } from "./queries"
+import type { SaveBusinessInfoResult } from "./save-business-info"
 import { WEEKDAY_NAMES_AR, WEEKDAY_ORDER } from "./weekdays"
 
 type ShiftInput = {
@@ -184,6 +188,7 @@ function flattenWeeklyHours(map: WeeklyHoursMap): BusinessHourRange[] {
 
 export type BusinessInfoEditorProps = {
   business: BusinessInfo
+  onSave: (input: BusinessInfoFormInput) => Promise<SaveBusinessInfoResult>
   mapsApiKey?: string
 }
 
@@ -193,6 +198,7 @@ export type BusinessInfoEditorProps = {
  */
 export function BusinessInfoEditor({
   business,
+  onSave,
   mapsApiKey,
 }: BusinessInfoEditorProps) {
   const resolvedApiKey =
@@ -453,7 +459,7 @@ export function BusinessInfoEditor({
 
     setFieldErrors({})
     startTransition(async () => {
-      const result = await saveBusinessInfoAction(business.slug, payload)
+      const result = await onSave(payload)
       if (!result.ok) {
         setFieldErrors({ form: result.error })
         toast.error(result.error)

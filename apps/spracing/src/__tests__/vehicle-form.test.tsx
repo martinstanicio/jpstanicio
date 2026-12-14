@@ -131,7 +131,9 @@ describe("VehicleForm", () => {
     await user.click(await screen.findByRole("option", { name: "Volkswagen" }))
     await user.type(screen.getByLabelText(/^Modelo/i), "Gol Trend")
     await user.type(screen.getByLabelText(/^Año/i), "2017")
-    await user.click(screen.getByRole("button", { name: "Registrar vehículo" }))
+    await user.click(
+      screen.getByRole("button", { name: "Guardar y registrar visita" })
+    )
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
@@ -141,6 +143,61 @@ describe("VehicleForm", () => {
     expect(
       screen.getByRole("link", { name: /Ir al vehículo AB 123 CD/i })
     ).toHaveAttribute("href", "/admin/vehiculos/AB123CD")
+  })
+
+  it("redirects directly to /admin/visitas/nueva?patente=<PLATE> when created with prefilled initialPlate", async () => {
+    const user = userEvent.setup()
+    createVehicleActionMock.mockResolvedValue({
+      ok: true,
+      id: "veh-new",
+      plate: "AC492LK",
+    })
+
+    render(
+      <VehicleForm
+        mode="create"
+        makes={STANDARD_MAKES}
+        initialPlate="AC492LK"
+      />
+    )
+
+    const selectTrigger = screen.getByRole("combobox", { name: /Marca/i })
+    await user.click(selectTrigger)
+    await user.click(await screen.findByRole("option", { name: "Volkswagen" }))
+    await user.type(screen.getByLabelText(/^Modelo/i), "Gol Trend")
+    await user.type(screen.getByLabelText(/^Año/i), "2020")
+    await user.click(
+      screen.getByRole("button", { name: "Guardar y registrar visita" })
+    )
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith(
+        "/admin/visitas/nueva?patente=AC492LK"
+      )
+    })
+  })
+
+  it("keeps 'Registrar vehículo' label and redirects to vehicle detail when created without initialPlate", async () => {
+    const user = userEvent.setup()
+    createVehicleActionMock.mockResolvedValue({
+      ok: true,
+      id: "veh-new",
+      plate: "AC492LK",
+    })
+
+    render(<VehicleForm mode="create" makes={STANDARD_MAKES} />)
+
+    await user.type(screen.getByLabelText(/Patente/i), "ac-492-lk")
+    const selectTrigger = screen.getByRole("combobox", { name: /Marca/i })
+    await user.click(selectTrigger)
+    await user.click(await screen.findByRole("option", { name: "Volkswagen" }))
+    await user.type(screen.getByLabelText(/^Modelo/i), "Gol Trend")
+    await user.type(screen.getByLabelText(/^Año/i), "2020")
+    await user.click(screen.getByRole("button", { name: "Registrar vehículo" }))
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith("/admin/vehiculos/AC492LK")
+    })
   })
 })
 

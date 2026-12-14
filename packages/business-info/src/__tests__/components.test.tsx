@@ -3,14 +3,14 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const {
-  saveBusinessInfoActionMock,
+  onSaveMock,
   signOutActionMock,
   toastErrorMock,
   toastInfoMock,
   toastSuccessMock,
   updateDisplayNameActionMock,
 } = vi.hoisted(() => ({
-  saveBusinessInfoActionMock: vi.fn(),
+  onSaveMock: vi.fn(),
   updateDisplayNameActionMock: vi.fn(),
   signOutActionMock: vi.fn(),
   toastSuccessMock: vi.fn(),
@@ -19,7 +19,6 @@ const {
 }))
 
 vi.mock("../actions", () => ({
-  saveBusinessInfoAction: saveBusinessInfoActionMock,
   updateDisplayNameAction: updateDisplayNameActionMock,
 }))
 
@@ -158,20 +157,21 @@ describe("RelatedBusinessSection", () => {
 
 describe("BusinessInfoEditor", () => {
   beforeEach(() => {
-    saveBusinessInfoActionMock.mockReset()
+    onSaveMock.mockReset()
     toastSuccessMock.mockReset()
     toastErrorMock.mockReset()
     toastInfoMock.mockReset()
     delete (window as unknown as { google?: unknown }).google
   })
 
-  it("copies Monday hours to Tuesday–Friday, renders live map preview, and saves via action with toast", async () => {
+  it("copies Monday hours to Tuesday–Friday, renders live map preview, and saves via onSave prop with toast", async () => {
     const user = userEvent.setup()
-    saveBusinessInfoActionMock.mockResolvedValue({ ok: true })
+    onSaveMock.mockResolvedValue({ ok: true })
 
     render(
       <BusinessInfoEditor
         business={SAMPLE_BUSINESS}
+        onSave={onSaveMock}
         mapsApiKey="test-maps-key"
       />
     )
@@ -190,16 +190,14 @@ describe("BusinessInfoEditor", () => {
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
 
     await waitFor(() => {
-      expect(saveBusinessInfoActionMock).toHaveBeenCalledTimes(1)
+      expect(onSaveMock).toHaveBeenCalledTimes(1)
       expect(toastSuccessMock).toHaveBeenCalledWith("Datos actualizados")
     })
 
-    const [savedSlug, savedInput] = saveBusinessInfoActionMock.mock
-      .calls[0] as [
-      string,
+    expect(onSaveMock.mock.calls[0]).toHaveLength(1)
+    const [savedInput] = onSaveMock.mock.calls[0] as [
       { address: string; placeId: string; hours: unknown[] },
     ]
-    expect(savedSlug).toBe("spracing")
     expect(savedInput.address).toBe("Av. Warnes 1250, Villa Crespo, CABA")
     expect(savedInput.placeId).toBe("ChIJTest123")
     expect(savedInput.hours).toContainEqual({
@@ -255,7 +253,7 @@ describe("BusinessInfoEditor", () => {
       },
     }
 
-    saveBusinessInfoActionMock.mockResolvedValue({ ok: true })
+    onSaveMock.mockResolvedValue({ ok: true })
 
     render(
       <BusinessInfoEditor
@@ -266,6 +264,7 @@ describe("BusinessInfoEditor", () => {
           lat: null,
           lng: null,
         }}
+        onSave={onSaveMock}
         mapsApiKey="test-maps-key"
       />
     )

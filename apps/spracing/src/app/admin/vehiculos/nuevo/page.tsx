@@ -29,7 +29,9 @@ export default async function NewVehiclePage({
   const rawPatente = Array.isArray(resolvedParams.patente)
     ? resolvedParams.patente[0]
     : resolvedParams.patente
-  const initialPlate = rawPatente ? normalizePlate(rawPatente) : undefined
+  const initialPlate = rawPatente
+    ? normalizePlate(rawPatente) || undefined
+    : undefined
 
   const makes = await loadVehicleMakes()
 

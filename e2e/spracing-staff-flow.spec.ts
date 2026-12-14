@@ -37,26 +37,20 @@ test.describe("SP Racing staff vehicle and visit lifecycle", () => {
       `${SPRACING_BASE_URL}/admin/vehiculos/nuevo?patente=${plate}`
     )
 
-    // Create vehicle
+    // Create vehicle -> saves and redirects straight to new visit for that plate
     await page.getByLabel("Año").fill("2021")
     await page.getByRole("combobox", { name: "Marca" }).click()
     await page.getByRole("option", { name: "Toyota" }).click()
     await page.getByLabel("Modelo").fill("Corolla")
     await page.getByLabel("Versión (opcional)").fill("2.0 SEG")
-    await page.getByRole("button", { name: "Registrar vehículo" }).click()
+    await page
+      .getByRole("button", { name: "Guardar y registrar visita" })
+      .click()
 
-    await expect(page).toHaveURL(
-      `${SPRACING_BASE_URL}/admin/vehiculos/${plate}`
-    )
-    await expect(
-      page.getByRole("heading", { name: "Toyota Corolla 2.0 SEG · 2021" })
-    ).toBeVisible()
-
-    // Navigate to create visit for the new vehicle
-    await page.getByRole("link", { name: "Registrar visita" }).click()
     await expect(page).toHaveURL(
       `${SPRACING_BASE_URL}/admin/visitas/nueva?patente=${plate}`
     )
+    await expect(page.getByText("Toyota Corolla 2.0 SEG · 2021")).toBeVisible()
 
     await page.locator('input[name="odometerKm"]').fill("42500")
     await page

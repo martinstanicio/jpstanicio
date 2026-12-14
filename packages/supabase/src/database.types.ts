@@ -480,9 +480,36 @@ export type Database = {
       get_vehicle_history: { Args: { p_plate: string }; Returns: Json }
       is_valid_plate: { Args: { normalized_plate: string }; Returns: boolean }
       normalize_plate: { Args: { raw_plate: string }; Returns: string }
+      save_business_info: {
+        Args: {
+          p_address?: string
+          p_hours?: Json
+          p_lat?: number
+          p_lng?: number
+          p_phone?: string
+          p_place_id?: string
+          p_slug: string
+          p_whatsapp_message?: string
+          p_whatsapp_number?: string
+        }
+        Returns: undefined
+      }
       soft_delete_vehicle: { Args: { p_vehicle_id: string }; Returns: boolean }
       soft_delete_visit: { Args: { p_visit_id: string }; Returns: boolean }
       today_ar: { Args: never; Returns: string }
+      update_visit: {
+        Args: {
+          p_internal_note?: string
+          p_items?: Json
+          p_mechanic_ids?: string[]
+          p_next_service_date?: string
+          p_next_service_km?: number
+          p_odometer_km: number
+          p_visit_date: string
+          p_visit_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

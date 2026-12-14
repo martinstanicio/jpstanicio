@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./queries": "./src/queries.ts",
     "./actions": "./src/actions.ts",
+    "./save-business-info": "./src/save-business-info.ts",
     "./json-ld": "./src/json-ld.tsx",
     "./location-section": "./src/location-section.tsx",
     "./contact-hours-section": "./src/contact-hours-section.tsx",

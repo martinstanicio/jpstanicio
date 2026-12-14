@@ -314,7 +314,7 @@ describe("updateVisitAction", () => {
     revalidatePathMock.mockReset()
   })
 
-  it("updates visit, replaces items and mechanics, and revalidates detail and public paths", async () => {
+  it("atomically updates visit, items, and mechanics via update_visit RPC and revalidates paths", async () => {
     getUserMock.mockResolvedValue({
       data: { user: { id: "mech-1" } },
       error: null,
@@ -338,6 +338,7 @@ describe("updateVisitAction", () => {
       ],
       profiles: [{ id: "mech-2" }],
     })
+    rpcMock.mockResolvedValue({ data: "AB123CD", error: null })
 
     const result = await updateVisitAction("visit-123", {
       visitDate: "2026-12-11",
@@ -357,37 +358,71 @@ describe("updateVisitAction", () => {
       id: "visit-123",
       plate: "AB123CD",
     })
-    expect(visitsUpdateSpy).toHaveBeenCalledWith({
-      visit_date: "2026-12-11",
-      odometer_km: 85500,
-      next_service_km: null,
-      next_service_date: null,
-      internal_note: null,
+    expect(rpcMock).toHaveBeenCalledWith("update_visit", {
+      p_visit_id: "visit-123",
+      p_visit_date: "2026-12-11",
+      p_odometer_km: 85500,
+      p_next_service_km: undefined,
+      p_next_service_date: undefined,
+      p_internal_note: undefined,
+      p_items: [
+        {
+          position: 0,
+          category_id: "cat-archived",
+          description: "Frenos",
+          parts: null,
+        },
+        {
+          position: 1,
+          category_id: "cat-1",
+          description: "Alineación",
+          parts: "Bieletas",
+        },
+      ],
+      p_mechanic_ids: ["mech-2"],
     })
-    expect(itemsDeleteSpy).toHaveBeenCalled()
-    expect(itemsInsertSpy).toHaveBeenCalledWith([
-      {
-        visit_id: "visit-123",
-        position: 0,
-        category_id: "cat-archived",
-        description: "Frenos",
-        parts: null,
-      },
-      {
-        visit_id: "visit-123",
-        position: 1,
-        category_id: "cat-1",
-        description: "Alineación",
-        parts: "Bieletas",
-      },
-    ])
-    expect(mechanicsDeleteSpy).toHaveBeenCalled()
-    expect(mechanicsInsertSpy).toHaveBeenCalledWith([
-      { visit_id: "visit-123", profile_id: "mech-2" },
-    ])
+    expect(visitsUpdateSpy).not.toHaveBeenCalled()
+    expect(itemsDeleteSpy).not.toHaveBeenCalled()
+    expect(itemsInsertSpy).not.toHaveBeenCalled()
+    expect(mechanicsDeleteSpy).not.toHaveBeenCalled()
+    expect(mechanicsInsertSpy).not.toHaveBeenCalled()
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/visitas/visit-123")
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/vehiculos/AB123CD")
     expect(revalidatePathMock).toHaveBeenCalledWith("/historial/AB123CD")
+  })
+
+  it("returns NOT_FOUND when update_visit RPC raises P0002", async () => {
+    getUserMock.mockResolvedValue({
+      data: { user: { id: "mech-1" } },
+      error: null,
+    })
+    mockSupabaseForVisits({
+      existingVisit: {
+        id: "visit-123",
+        vehicle_id: "veh-1",
+        vehicles: { id: "veh-1", plate: "AB123CD", deleted_at: null },
+      },
+      categories: [{ id: "cat-1", archived_at: null }],
+      profiles: [{ id: "mech-2" }],
+    })
+    rpcMock.mockResolvedValue({
+      data: null,
+      error: { code: "P0002", message: "Visit not found" },
+    })
+
+    const result = await updateVisitAction("visit-123", {
+      visitDate: "2026-12-11",
+      odometerKm: 85500,
+      items: [{ categoryId: "cat-1", description: "Alineación", parts: null }],
+      mechanicIds: ["mech-2"],
+    })
+
+    expect(result).toEqual({
+      ok: false,
+      code: "NOT_FOUND",
+      error: "No encontramos la visita o fue eliminada.",
+    })
+    expect(revalidatePathMock).not.toHaveBeenCalled()
   })
 })
 

@@ -1,6 +1,7 @@
 import { requireAuth } from "@workspace/auth/guard"
 import { BusinessInfoEditor } from "@workspace/business-info/business-info-editor"
 import type { Metadata } from "next"
+import { saveSpRacingBusinessInfoAction } from "@/app/admin/negocio/actions"
 import { loadBusinessInfo } from "@/lib/business"
 
 export const metadata: Metadata = {
@@ -27,7 +28,10 @@ export default async function AdminNegocioPage() {
         </p>
       </div>
 
-      <BusinessInfoEditor business={business} />
+      <BusinessInfoEditor
+        business={business}
+        onSave={saveSpRacingBusinessInfoAction}
+      />
     </div>
   )
 }

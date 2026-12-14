@@ -225,13 +225,29 @@ describe("Supabase RLS, OTP Auth & RPC integration", () => {
       expect(updateError).not.toBeNull()
     })
 
-    it("denies anon execution of get_dashboard_stats", async () => {
+    it("denies anon execution of get_dashboard_stats, save_business_info, and update_visit", async () => {
       const { data, error } = await anonClient.rpc("get_dashboard_stats", {
         p_period: "month",
         p_series_mode: "30d",
       })
       expect(data).toBeNull()
       expect(error).not.toBeNull()
+
+      const { error: bizRpcErr } = await anonClient.rpc("save_business_info", {
+        p_slug: "spracing",
+        p_phone: "+541199999999",
+        p_hours: [],
+      })
+      expect(bizRpcErr).not.toBeNull()
+
+      const { error: visitRpcErr } = await anonClient.rpc("update_visit", {
+        p_visit_id: "bbbb1111-1111-4111-8111-111111111111",
+        p_visit_date: "2026-12-01",
+        p_odometer_km: 1000,
+        p_items: [],
+        p_mechanic_ids: ["11111111-1111-4111-8111-111111111111"],
+      })
+      expect(visitRpcErr).not.toBeNull()
     })
 
     it("rejects OTP signup for unknown emails when signup is disabled", async () => {
@@ -562,6 +578,275 @@ describe("Supabase RLS, OTP Auth & RPC integration", () => {
         { p_plate: "AE456FG" }
       )
       expect(publicAfter).toBeNull()
+    })
+
+    it("atomically updates or rolls back businesses and business_hours via save_business_info", async () => {
+      const { data: origBiz } = await staffClient
+        .from("businesses")
+        .select(
+          "address, place_id, lat, lng, phone, whatsapp_number, whatsapp_message"
+        )
+        .eq("slug", "spracing")
+        .single()
+      const { data: origHours } = await staffClient
+        .from("business_hours")
+        .select("weekday, opens_at, closes_at")
+        .eq("business_slug", "spracing")
+        .order("weekday")
+        .order("opens_at")
+
+      expect(origBiz).not.toBeNull()
+      expect(origHours && origHours.length).toBeGreaterThan(0)
+      if (!origBiz || !origHours) {
+        return
+      }
+
+      try {
+        // Overlapping hours must roll back the parent businesses update too
+        const { error: overlapErr } = await staffClient.rpc(
+          "save_business_info",
+          {
+            p_slug: "spracing",
+            p_address: "SHOULD ROLL BACK",
+            p_phone: "+541100000000",
+            p_hours: [
+              { weekday: 1, opens_at: "08:30", closes_at: "13:00" },
+              { weekday: 1, opens_at: "12:00", closes_at: "18:00" },
+            ],
+          }
+        )
+        expect(overlapErr).not.toBeNull()
+
+        const { data: afterRollbackBiz } = await staffClient
+          .from("businesses")
+          .select("address, phone")
+          .eq("slug", "spracing")
+          .single()
+        expect(afterRollbackBiz?.address).toBe(origBiz.address)
+        expect(afterRollbackBiz?.phone).toBe(origBiz.phone)
+
+        const { data: afterRollbackHours } = await staffClient
+          .from("business_hours")
+          .select("weekday, opens_at, closes_at")
+          .eq("business_slug", "spracing")
+          .order("weekday")
+          .order("opens_at")
+        expect(afterRollbackHours).toEqual(origHours)
+
+        // Valid save updates both atomically
+        const { error: saveErr } = await staffClient.rpc("save_business_info", {
+          p_slug: "spracing",
+          p_address: "Av. Warnes 1255, CABA",
+          p_phone: "+541148550000",
+          p_hours: [{ weekday: 1, opens_at: "09:00", closes_at: "17:00" }],
+        })
+        expect(saveErr).toBeNull()
+
+        const { data: updatedBiz } = await staffClient
+          .from("businesses")
+          .select("address, phone")
+          .eq("slug", "spracing")
+          .single()
+        expect(updatedBiz?.address).toBe("Av. Warnes 1255, CABA")
+        expect(updatedBiz?.phone).toBe("+541148550000")
+
+        const { data: updatedHours } = await staffClient
+          .from("business_hours")
+          .select("weekday, opens_at, closes_at")
+          .eq("business_slug", "spracing")
+        expect(updatedHours).toEqual([
+          { weekday: 1, opens_at: "09:00:00", closes_at: "17:00:00" },
+        ])
+      } finally {
+        await staffClient.rpc("save_business_info", {
+          p_slug: "spracing",
+          p_address: origBiz.address ?? undefined,
+          p_place_id: origBiz.place_id ?? undefined,
+          p_lat: origBiz.lat ?? undefined,
+          p_lng: origBiz.lng ?? undefined,
+          p_phone: origBiz.phone ?? undefined,
+          p_whatsapp_number: origBiz.whatsapp_number ?? undefined,
+          p_whatsapp_message: origBiz.whatsapp_message ?? undefined,
+          p_hours: origHours.map((h) => ({
+            weekday: h.weekday,
+            opens_at: h.opens_at.slice(0, 5),
+            closes_at: h.closes_at.slice(0, 5),
+          })),
+        })
+      }
+    })
+
+    it("atomically updates or rolls back visits, visit_items, and visit_mechanics via update_visit", async () => {
+      const { data: make } = await staffClient
+        .from("vehicle_makes")
+        .select("id")
+        .eq("name", "Ford")
+        .single()
+      const { data: categories } = await staffClient
+        .from("work_categories")
+        .select("id, name")
+        .in("name", ["Frenos", "Motor"])
+
+      expect(make).not.toBeNull()
+      expect(categories && categories.length).toBe(2)
+      if (!make || !categories || categories.length < 2) {
+        return
+      }
+      const cat1 = categories[0]!
+      const cat2 = categories[1]!
+
+      const { data: veh, error: vehErr } = await staffClient
+        .from("vehicles")
+        .insert({
+          plate: "AD789GH",
+          make_id: make.id,
+          model: "Ka",
+          year: 2020,
+        })
+        .select("id")
+        .single()
+      expect(vehErr).toBeNull()
+      expect(veh).not.toBeNull()
+      if (!veh) {
+        return
+      }
+      createdVehicleIds.push(veh.id)
+
+      const { data: vis, error: visErr } = await staffClient
+        .from("visits")
+        .insert({
+          vehicle_id: veh.id,
+          visit_date: "2026-12-01",
+          odometer_km: 30000,
+          internal_note: "Original note",
+        })
+        .select("id")
+        .single()
+      expect(visErr).toBeNull()
+      expect(vis).not.toBeNull()
+      if (!vis) {
+        return
+      }
+
+      await staffClient.from("visit_items").insert({
+        visit_id: vis.id,
+        position: 0,
+        category_id: cat1.id,
+        description: "Original item",
+      })
+      await staffClient.from("visit_mechanics").insert({
+        visit_id: vis.id,
+        profile_id: "11111111-1111-4111-8111-111111111111",
+      })
+
+      // Invalid mechanic FK must roll back visit update and item delete/insert
+      const { error: rollbackErr } = await staffClient.rpc("update_visit", {
+        p_visit_id: vis.id,
+        p_visit_date: "2026-12-02",
+        p_odometer_km: 35000,
+        p_internal_note: "Should roll back",
+        p_items: [
+          {
+            position: 0,
+            category_id: cat2.id,
+            description: "Should roll back",
+            parts: null,
+          },
+        ],
+        p_mechanic_ids: ["99999999-9999-4999-8999-999999999999"],
+      })
+      expect(rollbackErr).not.toBeNull()
+
+      const { data: visAfterRollback } = await staffClient
+        .from("visits")
+        .select("odometer_km, internal_note")
+        .eq("id", vis.id)
+        .single()
+      expect(visAfterRollback).toEqual({
+        odometer_km: 30000,
+        internal_note: "Original note",
+      })
+
+      const { data: itemsAfterRollback } = await staffClient
+        .from("visit_items")
+        .select("category_id, description")
+        .eq("visit_id", vis.id)
+      expect(itemsAfterRollback).toEqual([
+        { category_id: cat1.id, description: "Original item" },
+      ])
+
+      const { data: mechsAfterRollback } = await staffClient
+        .from("visit_mechanics")
+        .select("profile_id")
+        .eq("visit_id", vis.id)
+      expect(mechsAfterRollback).toEqual([
+        { profile_id: "11111111-1111-4111-8111-111111111111" },
+      ])
+
+      // Valid update replaces parent and children atomically and deduplicates mechanic IDs
+      const { data: returnedPlate, error: updateErr } = await staffClient.rpc(
+        "update_visit",
+        {
+          p_visit_id: vis.id,
+          p_visit_date: "2026-12-02",
+          p_odometer_km: 35000,
+          p_next_service_km: 45000,
+          p_next_service_date: "2027-06-02",
+          p_internal_note: "Updated note",
+          p_items: [
+            {
+              position: 0,
+              category_id: cat2.id,
+              description: "Updated item",
+              parts: "New part",
+            },
+          ],
+          p_mechanic_ids: [
+            "11111111-1111-4111-8111-111111111111",
+            "22222222-2222-4222-8222-222222222222",
+            "11111111-1111-4111-8111-111111111111",
+          ],
+        }
+      )
+      expect(updateErr).toBeNull()
+      expect(returnedPlate).toBe("AD789GH")
+
+      const { data: visAfterUpdate } = await staffClient
+        .from("visits")
+        .select(
+          "odometer_km, next_service_km, next_service_date, internal_note"
+        )
+        .eq("id", vis.id)
+        .single()
+      expect(visAfterUpdate).toEqual({
+        odometer_km: 35000,
+        next_service_km: 45000,
+        next_service_date: "2027-06-02",
+        internal_note: "Updated note",
+      })
+
+      const { data: itemsAfterUpdate } = await staffClient
+        .from("visit_items")
+        .select("position, category_id, description, parts")
+        .eq("visit_id", vis.id)
+      expect(itemsAfterUpdate).toEqual([
+        {
+          position: 0,
+          category_id: cat2.id,
+          description: "Updated item",
+          parts: "New part",
+        },
+      ])
+
+      const { data: mechsAfterUpdate } = await staffClient
+        .from("visit_mechanics")
+        .select("profile_id")
+        .eq("visit_id", vis.id)
+        .order("profile_id")
+      expect(mechsAfterUpdate).toEqual([
+        { profile_id: "11111111-1111-4111-8111-111111111111" },
+        { profile_id: "22222222-2222-4222-8222-222222222222" },
+      ])
     })
   })
 })

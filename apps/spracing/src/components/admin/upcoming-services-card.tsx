@@ -104,7 +104,7 @@ export function UpcomingServicesCard({
                     </div>
 
                     <Badge
-                      variant={overdue ? "destructive" : "warning-light"}
+                      variant={overdue ? "destructive-light" : "warning-light"}
                       radius="full"
                     >
                       {overdue ? (

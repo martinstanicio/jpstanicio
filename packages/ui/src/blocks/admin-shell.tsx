@@ -218,8 +218,11 @@ function AdminShellInner({
                 onClick={handleSignOut}
                 disabled={isSigningOut}
               >
-                <LogOut className="text-destructive" aria-hidden="true" />
-                <span className="text-destructive">
+                <LogOut
+                  className="text-destructive dark:text-destructive-foreground"
+                  aria-hidden="true"
+                />
+                <span className="text-destructive dark:text-destructive-foreground">
                   {isSigningOut ? "Saliendo..." : "Cerrar sesión"}
                 </span>
               </SidebarMenuButton>

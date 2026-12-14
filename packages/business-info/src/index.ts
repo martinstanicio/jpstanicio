@@ -3,15 +3,17 @@ export {
   type AccountSettingsFormProps,
 } from "./account-settings-form"
 export {
-  saveBusinessInfoAction,
   updateDisplayNameAction,
-  type SaveBusinessInfoResult,
   type UpdateDisplayNameResult,
 } from "./actions"
 export {
   BusinessInfoEditor,
   type BusinessInfoEditorProps,
 } from "./business-info-editor"
+export {
+  saveBusinessInfo,
+  type SaveBusinessInfoResult,
+} from "./save-business-info"
 export {
   ContactHoursSection,
   type ContactHoursSectionProps,

@@ -397,19 +397,37 @@ export async function updateVisitAction(
     }
   }
 
-  const { error: updateVisitError } = await supabase
-    .from("visits")
-    .update({
-      visit_date: parsed.data.visitDate,
-      odometer_km: parsed.data.odometerKm,
-      next_service_km: parsed.data.nextServiceKm ?? null,
-      next_service_date: normalizeOptionalText(parsed.data.nextServiceDate),
-      internal_note: normalizeOptionalText(parsed.data.internalNote),
-    })
-    .eq("id", visitId)
-    .is("deleted_at", null)
+  const itemsPayload = parsed.data.items.map((item, index) => ({
+    position: index,
+    category_id: item.categoryId,
+    description: normalizeOptionalText(item.description),
+    parts: normalizeOptionalText(item.parts),
+  }))
 
-  if (updateVisitError) {
+  const { data: updatedPlate, error: rpcError } = await supabase.rpc(
+    "update_visit",
+    {
+      p_visit_id: visitId,
+      p_visit_date: parsed.data.visitDate,
+      p_odometer_km: parsed.data.odometerKm,
+      p_next_service_km: parsed.data.nextServiceKm ?? undefined,
+      p_next_service_date:
+        normalizeOptionalText(parsed.data.nextServiceDate) ?? undefined,
+      p_internal_note:
+        normalizeOptionalText(parsed.data.internalNote) ?? undefined,
+      p_items: itemsPayload,
+      p_mechanic_ids: uniqueMechanicIds,
+    }
+  )
+
+  if (rpcError) {
+    if (rpcError.code === "P0002") {
+      return {
+        ok: false,
+        code: "NOT_FOUND",
+        error: "No encontramos la visita o fue eliminada.",
+      }
+    }
     return {
       ok: false,
       code: "UNKNOWN",
@@ -417,75 +435,13 @@ export async function updateVisitAction(
     }
   }
 
-  const { error: deleteItemsError } = await supabase
-    .from("visit_items")
-    .delete()
-    .eq("visit_id", visitId)
-
-  if (deleteItemsError) {
-    return {
-      ok: false,
-      code: "UNKNOWN",
-      error: "No pudimos actualizar los trabajos realizados.",
-    }
-  }
-
-  const itemsPayload = parsed.data.items.map((item, index) => ({
-    visit_id: visitId,
-    position: index,
-    category_id: item.categoryId,
-    description: normalizeOptionalText(item.description),
-    parts: normalizeOptionalText(item.parts),
-  }))
-
-  const { error: insertItemsError } = await supabase
-    .from("visit_items")
-    .insert(itemsPayload)
-
-  if (insertItemsError) {
-    return {
-      ok: false,
-      code: "UNKNOWN",
-      error: "No pudimos guardar los trabajos realizados actualizados.",
-    }
-  }
-
-  const { error: deleteMechanicsError } = await supabase
-    .from("visit_mechanics")
-    .delete()
-    .eq("visit_id", visitId)
-
-  if (deleteMechanicsError) {
-    return {
-      ok: false,
-      code: "UNKNOWN",
-      error: "No pudimos actualizar los mecánicos asignados.",
-    }
-  }
-
-  const mechanicsPayload = uniqueMechanicIds.map((profileId) => ({
-    visit_id: visitId,
-    profile_id: profileId,
-  }))
-
-  const { error: insertMechanicsError } = await supabase
-    .from("visit_mechanics")
-    .insert(mechanicsPayload)
-
-  if (insertMechanicsError) {
-    return {
-      ok: false,
-      code: "UNKNOWN",
-      error: "No pudimos guardar los mecánicos actualizados.",
-    }
-  }
-
-  revalidateVisitRoutes(linkedVehicle.plate, visitId)
+  const plate = updatedPlate || linkedVehicle.plate
+  revalidateVisitRoutes(plate, visitId)
 
   return {
     ok: true,
     id: visitId,
-    plate: linkedVehicle.plate,
+    plate,
   }
 }
 
