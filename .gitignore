@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js / Turborepo
+.next/
+out/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Env files
+.env
+.env*.local
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local tooling / agent artifacts
+.superpowers/
+.vercel/
+.DS_Store
+*.log

@@ -1,0 +1,12 @@
+node_modules
+.next
+.turbo
+dist
+out
+coverage
+pnpm-lock.yaml
+skills-lock.json
+.agents
+.superpowers
+docs
+next-env.d.ts
