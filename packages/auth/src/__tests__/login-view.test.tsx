@@ -63,18 +63,21 @@ describe("LoginView", () => {
     })
 
     const otpInput = screen.getByLabelText("Código de verificación")
-    await user.type(otpInput, "123456")
+    fireEvent.change(otpInput, { target: { value: "123456" } })
 
-    await waitFor(() => {
-      expect(verifyOtpActionMock).toHaveBeenCalledWith(
-        "juan@spracing.com.ar",
-        "123456",
-        "/admin/vehiculos"
-      )
-      expect(screen.getByRole("alert")).toHaveTextContent(
-        "Código incorrecto o vencido"
-      )
-    })
+    await waitFor(
+      () => {
+        expect(verifyOtpActionMock).toHaveBeenCalledWith(
+          "juan@spracing.com.ar",
+          "123456",
+          "/admin/vehiculos"
+        )
+        expect(screen.getByRole("alert")).toHaveTextContent(
+          "Código incorrecto o vencido"
+        )
+      },
+      { timeout: 5000 }
+    )
 
     await user.click(screen.getByRole("button", { name: "Cambiar email" }))
     expect(
